@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Remuneração TJCE</title>
+<meta name="description" content="Simulador não oficial de remuneração dos cargos efetivos do TJCE: tabela atual × proposta aprovada pelo Pleno em 03/12/2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and festive, still exact — a tool colleagues pass around on WhatsApp.
+   IDEA: a contracheque printed on coloured paper, one colour per career (Auxiliar laranja, Técnico azul, Analista verde).
+   PICTURE: the live payslip with a big net figure and a colour bar of what makes up the gross pay, today vs approved.
+   COLOUR and TYPE: warm sunny ground, career accent fills the hero band; rubric colours repeat in bar, dots and table. Nunito 900/400.
+   LAYOUT: coloured hero band; controls | payslip; colourful reference table; rules cards; footer. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#17141f);--paper:light-dark(#ffffff,#221e2d);--ink:light-dark(#1f1b2d,#f4f0ff);--mut:light-dark(#625d74,#b8b2cc);--line:light-dark(#f0e3cf,#3a3450);--soft:light-dark(#fff3df,#1d1a28);
+--acc:#1e6bd6;--acc2:#7cc4ff;--pos:light-dark(#0f9d58,#4fd18b);--neg:light-dark(#d6336c,#ff7aa8);
+--c-vb:#1e6bd6;--c-gi:#8b5cf6;--c-gu:#ec4899;--c-rv:#ef4444;--c-ae:#f59e0b;--c-aa:#10b981;--c-as:#06b6d4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-c=aux]{--acc:#ea6a10;--acc2:#ffc078}body[data-c=tec]{--acc:#1e6bd6;--acc2:#7cc4ff}body[data-c=ana]{--acc:#14905a;--acc2:#8ce0b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,34px)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.scroll{overflow-x:auto}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-c="tec">
+
+<style>
+.hero{background:var(--acc);color:#fff;position:relative;overflow:hidden;transition:background .4s}
+.hero svg.deco{position:absolute;right:-40px;top:-30px;width:min(520px,70vw);height:auto;opacity:.95;pointer-events:none}
+.hero .wrap{position:relative}
+@media(max-width:700px){.hero svg.deco{width:190px;right:-60px;top:-24px;opacity:.3}}
+.hero h1{font-size:clamp(32px,5vw,54px);max-width:16ch}
+.hero p{margin:12px 0 0;max-width:58ch;font-size:17px;opacity:.95}
+.tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;margin-bottom:14px}
+.by{margin-top:16px;font-size:14px;opacity:.9}.by b{font-weight:800}
+</style>
+<header class="band hero" style="padding-bottom:clamp(56px,7vw,90px)">
+ <svg class="deco" viewBox="0 0 520 360" aria-hidden="true">
+  <circle cx="380" cy="120" r="150" fill="var(--acc2)" opacity=".35"/><circle cx="470" cy="300" r="90" fill="#ffd43b" opacity=".55"/>
+  <circle cx="250" cy="40" r="46" fill="#ff8fab" opacity=".6"/>
+  <g transform="rotate(-8 360 190)"><rect x="250" y="80" width="200" height="230" rx="14" fill="#fff" opacity=".96"/>
+   <rect x="270" y="104" width="110" height="12" rx="6" fill="var(--acc)"/>
+   <rect x="270" y="132" width="160" height="9" rx="4.5" fill="#e5e1f0"/><rect x="270" y="152" width="140" height="9" rx="4.5" fill="#e5e1f0"/>
+   <rect x="270" y="172" width="150" height="9" rx="4.5" fill="#e5e1f0"/>
+   <rect x="270" y="200" width="44" height="22" rx="4" fill="#1e6bd6"/><rect x="314" y="200" width="28" height="22" fill="#8b5cf6"/><rect x="342" y="200" width="28" height="22" fill="#ec4899"/><rect x="370" y="200" width="20" height="22" fill="#f59e0b"/><rect x="390" y="200" width="40" height="22" rx="4" fill="#10b981"/>
+   <rect x="270" y="244" width="70" height="10" rx="5" fill="#e5e1f0"/><rect x="350" y="236" width="80" height="26" rx="8" fill="#0f9d58"/></g>
+ </svg>
+ <div class="wrap">
+  <span class="tag">Tabela aprovada pelo Pleno · 03/12/2026</span>
+  <h1>Quanto muda o seu contracheque?</h1>
+  <p>Escolha seu cargo, referência e titulação: o simulador compara a tabela atual com a nova proposta do PCCR do TJCE, já com FUNAPREV e Imposto de Renda.</p>
+  <div class="by">Elaborado por <b>Carlos Lean Alves Narciso</b> · Técnico Judiciário · estudo simulatório, não oficial</div>
+ </div>
+</header>
+
+<style>
+.main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start;margin-top:clamp(-70px,-5vw,-40px)}
+@media(max-width:880px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border-radius:20px;box-shadow:0 20px 50px -30px rgba(40,20,80,.45);border:1px solid var(--line)}
+.ctl{display:grid;gap:18px;padding:22px}
+.lb{display:block;font-size:14px;font-weight:800;margin-bottom:7px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{border:2px solid var(--line);background:var(--soft);min-height:48px;border-radius:12px;cursor:pointer;font-weight:800;font-size:15px}
+.seg button[data-v=aux]{--k:#ea6a10}.seg button[data-v=tec]{--k:#1e6bd6}.seg button[data-v=ana]{--k:#14905a}
+.seg button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#fff}
+select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
+.refs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.refs button{min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--soft);cursor:pointer;font-size:14px;font-weight:600}
+.refs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;transform:scale(1.06)}
+.refs button.novo{border-style:dashed;border-color:var(--acc2)}.refs button:disabled{opacity:.25;cursor:not-allowed}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}
+.step button{border:0;background:none;font-size:24px;font-weight:800;cursor:pointer;color:var(--acc)}
+.step output{display:grid;place-items:center;font-weight:900;font-size:20px}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+.sw input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.hint{font-size:13px;color:var(--mut);margin:5px 0 0}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap main">
+  <form class="panel ctl" id="ctl" onsubmit="return false" aria-label="Dados do servidor">
+   <div><span class="lb">Cargo</span>
+    <div class="seg" id="cargo"><button type="button" data-v="aux">Auxiliar</button><button type="button" data-v="tec">Técnico</button><button type="button" data-v="ana">Analista</button></div></div>
+   <div><span class="lb">Referência: <span id="refLbl" style="color:var(--acc)"></span></span><div class="refs" id="refs"></div>
+    <p class="hint">Tracejado: referência criada pela proposta (Técnico E5 a E8).</p></div>
+   <div><label class="lb" for="reenq">Reenquadramento na tabela aprovada</label>
+    <select id="reenq"></select>
+    <p class="hint" id="reenqHint"></p></div>
+   <div><label class="lb" for="tit">Adicional de Especialização (AE)</label>
+    <select id="tit"><option value="pos">Pós-graduação (Pós II) – 10%</option><option value="mestre">Mestrado – 14%</option><option value="dr">Doutorado – 20%</option><option value="nenhum">Sem AE</option></select></div>
+   <div><span class="lb">Dependentes para o IR</span>
+    <div class="step"><button type="button" id="depMenos" aria-label="Menos um dependente">−</button><output id="deps" aria-live="polite">0</output><button type="button" id="depMais" aria-label="Mais um dependente">+</button></div>
+    <p class="hint" id="depHint"></p></div>
+   <div>
+    <label class="sw"><input type="checkbox" id="rvOn"> Recebe Gratificação de Risco de Vida</label>
+    <label class="sw"><input type="checkbox" id="as50"> Auxílio Saúde na faixa 50+ (22,5%)</label>
+    <label class="sw"><input type="checkbox" id="teto"> Previdência limitada ao teto do RGPS</label>
+    <p class="hint">Teto: só para quem contribui pela previdência complementar.</p></div>
+  </form>
+
+<style>
+.slip{overflow:hidden}
+.slip .top{padding:22px clamp(18px,3vw,28px);background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#ff8fab));color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end}
+.slip .k{font-size:14px;margin:0;opacity:.92}
+.big{font-size:clamp(42px,7vw,66px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;margin:4px 0}
+.gain{background:#fff;color:#0f9d58;border-radius:16px;padding:10px 16px;font-size:clamp(20px,2.4vw,26px);font-weight:900;white-space:nowrap;text-align:right;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+.gain small{display:block;font-size:13px;font-weight:600;color:#4a4560}
+.rqk{margin-top:10px!important;display:inline-block;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;font-weight:800;opacity:1!important}
+.slip table.six th,.slip table.six td{padding:8px 10px;font-size:14px}.slip table.six thead th{white-space:nowrap;font-size:12.5px}.slip table.six td:first-child{white-space:nowrap}
+.slip th.rq,.slip td.rq{background:color-mix(in srgb,var(--pos) 9%,transparent)}.slip thead th.rq{color:var(--pos)}
+@media(max-width:520px){.slip .top{grid-template-columns:minmax(0,1fr)}.gain{text-align:left;justify-self:start}}
+.comp{padding:16px clamp(18px,3vw,28px) 6px}
+.comp .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px;font-size:14px;font-weight:600}
+.stack{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--soft)}
+.stack i{display:block;height:100%;transition:width .5s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:6px 0 4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.slip table{width:100%;border-collapse:collapse;font-size:15px}
+.slip th,.slip td{padding:8px clamp(10px,2vw,22px);border-bottom:1px solid var(--line)}
+.slip thead th{font-size:13px;font-weight:800;color:var(--mut);text-align:right}
+.slip thead th:first-child,.slip td:first-child{text-align:left}
+.slip .cod{color:var(--mut);font-size:12px;display:inline-block;width:3.2em;font-variant-numeric:tabular-nums}
+.slip tr.sec td{font-size:13px;font-weight:800;color:var(--acc);background:var(--soft)}
+.slip tr.tot td{font-weight:900;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.slip td.pos{color:var(--pos);font-weight:700}.slip td.neg{color:var(--neg);font-weight:700}
+.slip .foot{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;padding:14px clamp(10px,2vw,22px);font-size:14px;color:var(--mut)}
+.btn{min-height:46px;padding:8px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:800;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+@media(max-width:520px){.slip table{font-size:13px}.slip th,.slip td{padding:7px 6px}.slip .cod{display:none}}
+</style>
+  <article class="panel slip" aria-live="polite">
+   <div class="top">
+    <div><p class="k" id="slipHead"></p><div class="big" id="liq"></div><p class="k">líquido por mês na tabela aprovada (só descontos legais)</p><p class="k rqk" id="rqTop"></p></div>
+    <div class="gain" id="gain"></div>
+   </div>
+   <div class="comp"><div id="comp"></div><div class="legend" id="legend"></div></div>
+   <div class="scroll"><table>
+    <thead id="slipHeadRow"><tr><th>Rubrica</th><th>Tabela atual</th><th>Tabela aprovada</th><th>Diferença</th></tr></thead>
+    <tbody id="slipBody"></tbody>
+   </table></div>
+   <div class="foot"><span id="slipNote"></span><button class="btn" type="button" id="copy">Copiar resumo</button></div>
+  </article>
+ </div>
+</section>
+
+<style>
+.tbl{margin-top:18px}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl thead th{font-size:13px;font-weight:800;text-align:right;vertical-align:bottom;color:var(--mut);border-bottom:3px solid var(--k,var(--line))}
+.tbl th:first-child,.tbl td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);z-index:1}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover td{background:var(--soft)}
+.tbl tbody tr.sel td{background:color-mix(in srgb,var(--acc) 16%,var(--paper))}
+.tbl tbody tr.cls td{border-top:2px solid var(--line)}
+.pill{display:inline-block;min-width:2.4em;text-align:center;border-radius:8px;padding:1px 6px;color:#fff;font-weight:800;background:var(--acc)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;color:var(--pos);font-weight:700}
+.bar i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#ffd43b,var(--pos));flex:none}
+.sub{color:var(--mut);margin:8px 0 0;max-width:75ch}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2 id="tblTitle"></h2>
+  <p class="sub">Mesmas escolhas do simulador, para todas as referências; as rubricas mostram os valores da tabela aprovada. Toque numa linha para levá-la ao contracheque.</p>
+  <div class="panel tbl scroll"><table><thead id="tblHead"></thead><tbody id="tblBody"></tbody></table></div>
+ </div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:20px}
+.card{padding:20px 22px;border-top:6px solid var(--k)}
+.card h3{margin:0 0 10px;font-size:18px;font-weight:900}
+.card ul{margin:0;padding-left:18px}.card li{margin:5px 0}
+.par{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px 12px;align-items:center;font-size:15px}
+.par input{min-height:42px;font-size:16px;text-align:right;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--soft)}
+.irt{width:100%;border-collapse:collapse;font-size:14px}.irt td,.irt th{padding:6px 4px;border-bottom:1px solid var(--line)}
+.irt th{font-weight:800;color:var(--mut);text-align:right}.irt th:first-child,.irt td:first-child{text-align:left}
+footer{background:var(--ink);color:var(--bg);font-size:14px}footer p{margin:0 0 6px;max-width:90ch}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Regras de cálculo</h2>
+  <p class="sub">Conferidas em contracheques reais de setembro a novembro de 2026. Ajuste os percentuais se algo mudar: tudo é recalculado na hora.</p>
+  <div class="rules">
+   <div class="panel card" style="--k:#8b5cf6"><h3>Como cada parcela é tratada</h3><ul>
+    <li><b>FUNAPREV:</b> 14% sobre Vencimento + GAM Institucional + Risco de Vida + AE. A GAM Unidades não entra.</li>
+    <li><b>Imposto de Renda:</b> tabela de 2026 sobre Vencimento + GAMs + Risco de Vida + AE, menos FUNAPREV e dependentes (ou o desconto simplificado de R$ 607,20, se for maior).</li>
+    <li><b>Lei 15.270/2025:</b> IR zerado até R$ 5.000,00 de rendimentos tributáveis e reduzido até R$ 7.350,00.</li>
+    <li><b>Auxílios:</b> Alimentação (12%) e Saúde (15% ou 22,5%) sobre o VB do Analista E4; isentos de FUNAPREV e IR.</li>
+    <li><b>Reenquadramento:</b> o servidor vai para a referência da tabela aprovada com vencimento igual ou imediatamente superior ao que recebe hoje, porque o vencimento não pode diminuir (ex.: Técnico C5, R$ 9.073,01 → C4, R$ 9.126,15). A referência pode ser escolhida manualmente.</li>
+    <li>Não entram: empréstimos, planos de saúde, sindicato e outras consignações.</li></ul></div>
+   <div class="panel card" style="--k:#f59e0b"><h3>Percentuais (editáveis)</h3><div class="par" id="par"></div>
+    <p style="margin:14px 0 0"><button class="btn ghost" type="button" id="reset">Restaurar valores padrão</button></p></div>
+   <div class="panel card" style="--k:#10b981"><h3>IRRF mensal 2026</h3><table class="irt"><thead><tr><th>Base de cálculo</th><th>Alíquota</th><th>Deduzir</th></tr></thead><tbody>
+    <tr><td>até R$ 2.428,80</td><td class="num">isento</td><td class="num">–</td></tr>
+    <tr><td>até R$ 2.826,65</td><td class="num">7,5%</td><td class="num">R$ 182,16</td></tr>
+    <tr><td>até R$ 3.751,05</td><td class="num">15%</td><td class="num">R$ 394,16</td></tr>
+    <tr><td>até R$ 4.664,68</td><td class="num">22,5%</td><td class="num">R$ 675,49</td></tr>
+    <tr><td>acima de R$ 4.664,68</td><td class="num">27,5%</td><td class="num">R$ 908,73</td></tr></tbody></table>
+    <p class="hint">Dependente: R$ 189,59 por mês. Salário-mínimo 2026: R$ 1.621,00.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">
+ <p><b>Estudo simulatório, não oficial.</b> Tabela aprovada conforme a proposta de alteração do PCCR aprovada pelo Tribunal Pleno do TJCE em 03/12/2026, que ainda depende de lei.</p>
+ <p>Os valores reais podem variar por diferenças, retroativos, faltas e outras rubricas individuais. Elaborado por Carlos Lean Alves Narciso – Técnico Judiciário.</p>
+</div></footer>
+
+<script>
+const REFS=["A1","A2","A3","A4","B1","B2","B3","B4","B5","C1","C2","C3","C4","C5","C6","D1","D2","D3","D4","D5","D6","D7","D8","E1","E2","E3","E4","E5","E6","E7","E8"];
+const TAB={
+aux:{atual:[2679.41,2789.27,2903.63,3022.67,3146.60,3275.61,3409.91,3549.72,3695.26,3846.77,4004.48,4168.67,4339.58,4517.51,4702.72,4895.53,5096.25,5305.20,5522.71,5749.14,5984.86,6230.24,6485.68,6952.64,7453.23,7989.87,8565.14,9181.83,9842.92,10551.61,11311.33],
+aprovada:[2679.41,2799.98,2925.98,3057.65,3195.25,3339.03,3489.29,3646.31,3810.39,3981.86,4161.04,4348.29,4543.96,4748.44,4962.12,5185.42,5418.76,5662.60,5917.42,6183.70,6461.97,6752.76,7056.63,7614.11,8215.62,8864.66,9564.96,10320.60,11135.92,12015.66,12964.90]},
+tec:{atual:[5381.36,5602.00,5831.68,6070.78,6319.68,6578.79,6848.52,7129.30,7421.61,7725.89,8042.65,8372.40,8715.67,9073.01,9445.01,9832.25,10235.37,10655.02,11091.88,11546.65,12020.06,12512.88,13025.91,13494.84,13980.66,14483.96,15005.38,null,null,null,null],
+aprovada:[5381.36,5623.52,5876.58,6141.03,6417.37,6706.15,7007.93,7323.29,7652.84,7997.21,8357.09,8733.16,9126.15,9536.83,9965.98,10414.45,10883.10,11372.84,11884.62,12419.43,12978.30,13562.32,14172.63,14810.40,15476.87,16173.32,16901.12,17661.67,18456.45,19286.99,20154.91]},
+ana:{atual:[8829.24,9147.09,9476.39,9817.54,10170.97,10537.12,10916.46,11309.45,11716.59,12138.39,12575.37,13028.09,13497.10,13982.99,14486.38,15007.89,15548.17,16107.91,16687.79,17288.55,17910.94,18555.74,19223.74,19915.80,20632.77,21375.55,22145.07,null,null,null,null],
+aprovada:[8829.24,9226.56,9641.75,10075.63,10529.03,11002.84,11497.97,12015.38,12556.07,13121.09,13711.54,14328.56,14973.34,15647.14,16351.27,17087.07,17855.99,18659.51,19499.19,20376.65,21293.60,22251.81,23253.15,24299.54,25393.02,26535.70,27729.81,null,null,null,null]}};
+const DEF={gam1:.30,gam2:.30,rv:.40,aa:.12,as:.15,as50:.225,prev:.14,teto:8475.55,dep:189.59,simp:607.20,sm:1621,
+ ae:{pos:.10,mestre:.14,dr:.20,nenhum:0}};
+const IRT=[[0,0,0],[2428.81,.075,182.16],[2826.66,.15,394.16],[3751.06,.225,675.49],[4664.69,.275,908.73]];
+function irTabela(b){let f=IRT[0];for(const x of IRT)if(b>=x[0])f=x;return Math.max(0,b*f[1]-f[2]);}
+function reducao(trib,ir){if(trib<=5000)return Math.min(ir,312.89);if(trib<=7350)return Math.min(ir,Math.max(0,978.62-.133145*trib));return 0;}
+// s = {cargo, ref, tit, rvOn, faixa50, deps, limitaTeto}, p = parâmetros
+function calc(s,p,tab){
+  const i=REFS.indexOf(s.ref), vb=TAB[s.cargo][tab][i];
+  if(vb==null)return null;
+  const e4=TAB.ana[tab][26];
+  const r={vb, gi:vb*p.gam1, gu:vb*p.gam2, rv:s.rvOn?vb*p.rv:0, ae:vb*p.ae[s.tit],
+    aa:e4*p.aa, as:e4*(s.faixa50?p.as50:p.as)};
+  r.bruto=r.vb+r.gi+r.gu+r.rv+r.ae+r.aa+r.as;
+  r.basePrev=r.vb+r.gi+r.rv+r.ae;                       // GAM Unidades fora (conferido no contracheque)
+  r.prev=p.prev*(s.limitaTeto?Math.min(r.basePrev,p.teto):r.basePrev);
+  r.trib=r.vb+r.gi+r.gu+r.rv+r.ae;                      // AA e AS isentos
+  r.dedDep=s.deps*p.dep;
+  r.baseIR=Math.max(0,r.trib-Math.max(r.prev+r.dedDep,p.simp));
+  r.irTab=irTabela(r.baseIR); r.red=reducao(r.trib,r.irTab); r.ir=r.irTab-r.red;
+  r.liq=r.bruto-r.prev-r.ir; r.sm=r.bruto/p.sm;
+  return r;
+}
+
+{
+const brl=v=>v==null?"–":v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pct=v=>(v*100).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+const NOME={aux:"Auxiliar Judiciário",tec:"Técnico Judiciário",ana:"Analista Judiciário"};
+const TIT={pos:"Pós II",mestre:"Mestrado",dr:"Doutorado",nenhum:"sem AE"};
+const CORES={vb:"var(--c-vb)",gi:"var(--c-gi)",gu:"var(--c-gu)",rv:"var(--c-rv)",ae:"var(--c-ae)",aa:"var(--c-aa)",as:"var(--c-as)"};
+const NOMES={vb:"Vencimento",gi:"GAM Institucional",gu:"GAM Unidades",rv:"Risco de Vida",ae:"AE",aa:"Aux. Alimentação",as:"Aux. Saúde"};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({cargo:"tec",ref:"C5",tit:"pos",rvOn:true,faixa50:false,deps:0,limitaTeto:false,reenq:"auto"},store.get("simtjce-s")||{});
+// Reenquadramento: menor referência da tabela aprovada com VB >= VB atual (o vencimento não pode diminuir)
+function alvoAuto(cargo,ref){const i=REFS.indexOf(ref),va=TAB[cargo].atual[i];if(va==null)return null;const ap=TAB[cargo].aprovada;for(let j=0;j<ap.length;j++)if(ap[j]!=null&&ap[j]>=va-0.005)return REFS[j];return null}
+function alvo(s){if(TAB[s.cargo].atual[REFS.indexOf(s.ref)]==null)return null;if(s.reenq&&s.reenq!=="auto"&&TAB[s.cargo].aprovada[REFS.indexOf(s.reenq)]!=null)return s.reenq;return alvoAuto(s.cargo,s.ref)}
+let P=Object.assign(clone(DEF),store.get("simtjce-p")||{});
+const $=id=>document.getElementById(id);
+const PARS=[["gam1","GAM Institucional"],["gam2","GAM Unidades"],["rv","Risco de Vida"],["ae.pos","AE – Pós II"],["ae.mestre","AE – Mestrado"],["ae.dr","AE – Doutorado"],["aa","Auxílio Alimentação"],["as","Auxílio Saúde padrão"],["as50","Auxílio Saúde 50+"],["prev","FUNAPREV"]];
+const gp=k=>k.split(".").reduce((o,x)=>o[x],P);
+const sp=(k,v)=>{const a=k.split(".");let o=P;while(a.length>1)o=o[a.shift()];o[a[0]]=v};
+function buildPars(){$("par").innerHTML=PARS.map(([k,l])=>`<label for="p-${k}">${l} (%)</label><input type="number" inputmode="decimal" step="0.1" min="0" id="p-${k}" data-k="${k}" value="${+(gp(k)*100).toFixed(2)}">`).join("")}
+function buildRefs(){
+  $("refs").innerHTML=REFS.map((r,i)=>{const ok=TAB[S.cargo].aprovada[i]!=null,novo=ok&&TAB[S.cargo].atual[i]==null;
+    return `<button type="button" data-r="${r}" class="${novo?"novo":""}" ${ok?"":"disabled"} aria-pressed="${r===S.ref}">${r}</button>`}).join("")}
+function dif(a,n,cls){const d=(a==null||n==null)?null:n-a;const dc=d==null||Math.abs(d)<.005?"":(cls==="desc"?(d>0?"neg":"pos"):(d>0?"pos":"neg"));return [d,dc]}
+function row(k,cod,nome,a,n,q,cls=""){const [d,dc]=dif(a,n,cls),[d2,dc2]=dif(a,q,cls);
+  const dot=CORES[k]?`<span class="dot" style="background:${CORES[k]}"></span>`:"";
+  const fd=x=>x==null?"–":(x>0?"+":"")+brl(x);
+  return `<tr class="${cls==="tot"?"tot":""}"><td><span class="cod">${cod}</span>${dot}${nome}</td><td class="num">${brl(a)}</td><td class="num">${brl(n)}</td><td class="num ${dc}">${fd(d)}</td>${RQ?`<td class="num rq">${brl(q)}</td><td class="num rq ${dc2}">${fd(d2)}</td>`:""}</tr>`}
+let RQ=false;
+function partes(){const k=["vb","gi","gu"];if(S.rvOn)k.push("rv");if(S.tit!=="nenhum")k.push("ae");k.push("aa","as");return k}
+function render(){
+  const i=REFS.indexOf(S.ref);if(TAB[S.cargo].aprovada[i]==null){S.ref="E4"}
+  document.body.dataset.c=S.cargo;
+  for(const b of $("cargo").children)b.setAttribute("aria-pressed",b.dataset.v===S.cargo);
+  buildRefs();$("tit").value=S.tit;$("rvOn").checked=S.rvOn;$("as50").checked=S.faixa50;$("teto").checked=S.limitaTeto;
+  $("deps").textContent=S.deps;$("depHint").textContent=S.deps?`Dedução de ${brl(S.deps*P.dep)} na base do IR.`:"Sem dedução por dependente.";
+  const a=calc(S,P,"atual"),n=calc(S,P,"aprovada"),ks=partes();
+  const ra=alvo(S),q=ra?calc({...S,ref:ra},P,"aprovada"):null;RQ=!!q;
+  $("reenq").innerHTML=`<option value="auto">Automático${ra?" → "+alvoAuto(S.cargo,S.ref):""}</option>`+REFS.filter((r,j)=>TAB[S.cargo].aprovada[j]!=null).map(r=>`<option value="${r}">${r}</option>`).join("");
+  $("reenq").value=TAB[S.cargo].aprovada[REFS.indexOf(S.reenq)]!=null?S.reenq:"auto";$("reenq").disabled=!a;
+  $("reenqHint").textContent=a&&q?`Hoje ${S.ref} (${brl(a.vb)}) → ${ra} na tabela aprovada (${brl(q.vb)}). Automático: vencimento igual ou imediatamente superior ao atual.`:"Referência nova: não há reenquadramento.";
+  $("rqTop").textContent=q?`Reenquadrado em ${ra}: ${brl(q.liq)} líquido (${q.liq-a.liq>=0?"+":""}${brl(q.liq-a.liq)} por mês)`:"";$("rqTop").hidden=!q;
+  $("slipHeadRow").innerHTML=q?`<tr><th>Rubrica</th><th>Atual · ${S.ref}</th><th>Aprovada · ${S.ref}</th><th>Diferença</th><th class="rq">Reenquadrado · ${ra}</th><th class="rq">Diferença</th></tr>`:`<tr><th>Rubrica</th><th>Tabela atual</th><th>Tabela aprovada</th><th>Diferença</th></tr>`;
+  $("slipBody").closest("table").classList.toggle("six",!!q);
+  $("refLbl").textContent=S.ref;
+  $("slipHead").textContent=`${NOME[S.cargo]} · ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}`;
+  $("liq").textContent=brl(n.liq);
+  $("gain").innerHTML=a?`+${brl(n.liq-a.liq)}<small>por mês (+${pct((n.liq-a.liq)/a.liq)})</small>`:`Referência nova<small>não existe hoje</small>`;
+  const mxb=n.bruto;
+  const bar=(lbl,x)=>x?`<div class="row"><span>${lbl}</span><div class="stack">${ks.map(k=>`<i style="width:${(100*x[k]/mxb).toFixed(2)}%;background:${CORES[k]}" title="${NOMES[k]}: ${brl(x[k])}"></i>`).join("")}</div><span class="num">${brl(x.bruto)}</span></div>`:"";
+  $("comp").innerHTML=bar("Hoje",a)+bar("Aprovada",n)+(q?bar("Reenq. "+ra,q):"");
+  $("legend").innerHTML=ks.map(k=>`<span><span class="dot" style="background:${CORES[k]}"></span>${NOMES[k]}</span>`).join("");
+  const g=k=>[a?a[k]:null,n[k],q?q[k]:null],nc=q?6:4;
+  $("slipBody").innerHTML=
+    `<tr class="sec"><td colspan="${nc}">Vencimentos</td></tr>`+
+    row("vb","101","Vencimento",...g("vb"))+row("gi","169","GAM Institucional",...g("gi"))+row("gu","167","GAM Unidades",...g("gu"))+
+    (S.rvOn?row("rv","239","Grat. Risco de Vida",...g("rv")):"")+(S.tit!=="nenhum"?row("ae","373","AE – Especialização",...g("ae")):"")+
+    row("aa","279","Auxílio Alimentação",...g("aa"))+row("as","360","Auxílio Saúde",...g("as"))+row("","","Total bruto",...g("bruto"),"tot")+
+    `<tr class="sec"><td colspan="${nc}">Descontos legais</td></tr>`+
+    row("","3911","FUNAPREV",...g("prev"),"desc")+row("","3612","Imposto de Renda",...g("ir"),"desc")+row("","","Líquido",...g("liq"),"tot");
+  $("slipNote").textContent=`Bruto = ${n.sm.toLocaleString("pt-BR",{maximumFractionDigits:2})} salários-mínimos · base do IR: ${brl(n.baseIR)}`;
+  $("tblTitle").textContent=`${NOME[S.cargo]}, ${TIT[S.tit]}${S.rvOn?", com Risco de Vida":""}: todas as referências`;
+  let mx=0;const rows=REFS.map(r=>{const s={...S,ref:r},x=calc(s,P,"atual"),y=calc(s,P,"aprovada");if(x&&y)mx=Math.max(mx,(y.liq-x.liq)/x.liq);return [r,x,y]}).filter(z=>z[2]);
+  const cols=[["vb","VB aprovado"],["gi","GAM Institucional"],["gu","GAM Unidades"]];
+  if(S.rvOn)cols.push(["rv","Risco de Vida"]);if(S.tit!=="nenhum")cols.push(["ae","AE"]);
+  cols.push(["aa","Aux. Alimentação"],["as","Aux. Saúde"],["bruto","Bruto aprovado"],["prev","FUNAPREV"],["ir","IR"]);
+  const th=(t,k)=>`<th style="--k:${k||"var(--line)"}">${t}</th>`;
+  $("tblHead").innerHTML=`<tr>${th("Ref.","var(--acc)")}${th("VB atual")}${cols.map(c=>th(c[1],CORES[c[0]])).join("")}${th("Líquido atual")}${th("Líquido aprovado","var(--acc)")}${th("Ganho líquido","var(--pos)")}${th("Reenquadra em","var(--pos)")}${th("Líquido reenquadrado","var(--pos)")}${th("Salários-mín. (bruto)")}</tr>`;
+  $("tblBody").innerHTML=rows.map(([r,x,y],k)=>{const gnh=x?(y.liq-x.liq):null,gp_=x?gnh/x.liq:0;
+    const cls=(k>0&&rows[k-1][0][0]!==r[0]?"cls ":"")+(r===S.ref?"sel":"");
+    return `<tr class="${cls}" data-r="${r}"><td><span class="pill">${r}</span></td><td class="num">${brl(x&&x.vb)}</td>${cols.map(c=>`<td class="num">${c[0]==="bruto"?"<b>"+brl(y[c[0]])+"</b>":brl(y[c[0]])}</td>`).join("")}<td class="num">${brl(x&&x.liq)}</td><td class="num"><b>${brl(y.liq)}</b></td><td class="num">${x?`<span class="bar">+${brl(gnh)} (${pct(gp_)})<i style="width:${Math.round(60*gp_/mx)}px"></i></span>`:"nova"}</td>${(()=>{const t=alvo({...S,ref:r,reenq:r===S.ref?S.reenq:"auto"}),z=t?calc({...S,ref:t},P,"aprovada"):null;return z?`<td class="num"><span class="pill">${t}</span></td><td class="num">${brl(z.liq)} <small style="color:var(--pos)">(${z.liq-x.liq>=0?"+":""}${brl(z.liq-x.liq)})</small></td>`:`<td class="num">–</td><td class="num">–</td>`})()}<td class="num">${y.sm.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`}).join("");
+  store.set("simtjce-s",S);store.set("simtjce-p",P);
+}
+$("cargo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.cargo=b.dataset.v;S.reenq="auto";if(S.cargo==="aux")S.rvOn=false;render()});
+$("refs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.ref=b.dataset.r;S.reenq="auto";render()});
+$("tblBody").addEventListener("click",e=>{const t=e.target.closest("tr");if(!t)return;S.ref=t.dataset.r;S.reenq="auto";render();$("ctl").scrollIntoView({behavior:"smooth",block:"start"})});
+$("tit").addEventListener("change",e=>{S.tit=e.target.value;render()});
+$("reenq").addEventListener("change",e=>{S.reenq=e.target.value;render()});
+$("rvOn").addEventListener("change",e=>{S.rvOn=e.target.checked;render()});
+$("as50").addEventListener("change",e=>{S.faixa50=e.target.checked;render()});
+$("teto").addEventListener("change",e=>{S.limitaTeto=e.target.checked;render()});
+$("depMenos").addEventListener("click",()=>{S.deps=Math.max(0,S.deps-1);render()});
+$("depMais").addEventListener("click",()=>{S.deps=Math.min(10,S.deps+1);render()});
+$("par").addEventListener("input",e=>{const k=e.target.dataset.k,v=parseFloat(String(e.target.value).replace(",","."));if(!k||isNaN(v))return;sp(k,v/100);render()});
+$("reset").addEventListener("click",()=>{P=clone(DEF);buildPars();render()});
+$("copy").addEventListener("click",async()=>{const a=calc(S,P,"atual"),n=calc(S,P,"aprovada");
+  const t=`${$("slipHead").textContent}\nBruto: ${brl(a&&a.bruto)} → ${brl(n.bruto)}\nFUNAPREV: ${brl(a&&a.prev)} → ${brl(n.prev)}\nIR: ${brl(a&&a.ir)} → ${brl(n.ir)}\nLíquido: ${brl(a&&a.liq)} → ${brl(n.liq)}${a?` (+${brl(n.liq-a.liq)})`:""}\n${(()=>{const t=alvo(S),z=t&&a?calc({...S,ref:t},P,"aprovada"):null;return z?`Reenquadrado em ${t}: vencimento ${brl(z.vb)} · bruto ${brl(z.bruto)} · líquido ${brl(z.liq)} (${z.liq-a.liq>=0?"+":""}${brl(z.liq-a.liq)})\n`:""})()}Simulação não oficial – tabela aprovada pelo Pleno do TJCE em 03/12/2026.`;
+  const b=$("copy");try{await navigator.clipboard.writeText(t);b.textContent="Copiado!"}catch(e){b.textContent="Não foi possível copiar"}setTimeout(()=>b.textContent="Copiar resumo",2000)});
+buildPars();render();
+}
+</script>
+</body>
+</html>
