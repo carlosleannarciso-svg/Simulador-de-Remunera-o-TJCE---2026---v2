@@ -24,6 +24,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 h1,h2{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,34px)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.scroll{overflow-x:auto}
 button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.phead{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light!important}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body{background:#fff!important;font-size:12px}
+ .hero,#ctl,.band:not(:has(.main)):not(footer),#imprimir{display:none!important}
+ .band:has(.main){padding:0!important}
+ .phead{display:block;margin:0 0 10px;padding-bottom:8px;border-bottom:3px solid var(--acc)}
+ .phead h1{font-size:22px;color:var(--acc)}.phead p{margin:3px 0 0;font-size:12px;color:#444}
+ .main{display:block!important;margin:0!important}
+ .panel{box-shadow:none!important;break-inside:avoid}
+ .slip .top{padding:14px 18px}.big{font-size:40px}.gain{font-size:20px;box-shadow:none}
+ .slip table,.slip table.six th,.slip table.six td{font-size:11.5px}.slip th,.slip td,.slip table.six th,.slip table.six td{padding:5px 8px}
+ .comp{padding:10px 18px 4px}.scroll{overflow:visible!important}
+ .slip .cod{display:none}.slip table.six td:first-child{white-space:normal}.slip table{table-layout:auto;width:100%}
+ .slip table.six th,.slip table.six td{padding:4px 6px!important;font-size:11px!important}.slip table.six thead th{font-size:10px!important;white-space:normal}.slip tr.sec td{padding-top:6px!important}
+ .legend{font-size:11px}.slip .foot{padding:8px 10px}
+ footer{background:#fff!important;color:#555!important;padding:10px 0 0!important;font-size:10.5px}footer .wrap{max-width:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -80,6 +100,7 @@ select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:2px sol
 .sw input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .hint{font-size:13px;color:var(--mut);margin:5px 0 0}
 </style>
+<div class="phead" aria-hidden="true"><h1>Simulador de Remuneração TJCE</h1><p><b id="pSel"></b></p><p>Simulação não oficial – tabela atual × proposta aprovada pelo Tribunal Pleno em 03/12/2026 · emitida em <span id="pData"></span></p></div>
 <section class="band" style="padding-top:0">
  <div class="wrap main">
   <form class="panel ctl" id="ctl" onsubmit="return false" aria-label="Dados do servidor">
@@ -142,7 +163,7 @@ select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:2px sol
     <thead id="slipHeadRow"><tr><th>Rubrica</th><th>Tabela atual</th><th>Tabela aprovada</th><th>Diferença</th></tr></thead>
     <tbody id="slipBody"></tbody>
    </table></div>
-   <div class="foot"><span id="slipNote"></span><button class="btn" type="button" id="copy">Copiar resumo</button></div>
+   <div class="foot"><span id="slipNote"></span><button class="btn" type="button" id="imprimir" title="Na janela de impressão, escolha “Salvar como PDF”">Imprimir PDF</button></div>
   </article>
  </div>
 </section>
@@ -287,6 +308,7 @@ function render(){
   $("slipBody").closest("table").classList.toggle("six",!!q);
   $("refLbl").textContent=S.ref;
   $("slipHead").textContent=`${NOME[S.cargo]} · ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}`;
+  $("pSel").textContent=`${NOME[S.cargo]} · referência ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""} · ${S.deps} dependente${S.deps===1?"":"s"} para o IR${S.faixa50?" · Aux. Saúde 50+":""}${S.limitaTeto?" · previdência limitada ao teto":""}`;
   $("liq").textContent=brl(n.liq);
   $("gain").innerHTML=a?`+${brl(n.liq-a.liq)}<small>por mês (+${pct((n.liq-a.liq)/a.liq)})</small>`:`Referência nova<small>não existe hoje</small>`;
   const mxb=n.bruto;
@@ -326,9 +348,7 @@ $("depMenos").addEventListener("click",()=>{S.deps=Math.max(0,S.deps-1);render()
 $("depMais").addEventListener("click",()=>{S.deps=Math.min(10,S.deps+1);render()});
 $("par").addEventListener("input",e=>{const k=e.target.dataset.k,v=parseFloat(String(e.target.value).replace(",","."));if(!k||isNaN(v))return;sp(k,v/100);render()});
 $("reset").addEventListener("click",()=>{P=clone(DEF);buildPars();render()});
-$("copy").addEventListener("click",async()=>{const a=calc(S,P,"atual"),n=calc(S,P,"aprovada");
-  const t=`${$("slipHead").textContent}\nBruto: ${brl(a&&a.bruto)} → ${brl(n.bruto)}\nFUNAPREV: ${brl(a&&a.prev)} → ${brl(n.prev)}\nIR: ${brl(a&&a.ir)} → ${brl(n.ir)}\nLíquido: ${brl(a&&a.liq)} → ${brl(n.liq)}${a?` (+${brl(n.liq-a.liq)})`:""}\n${(()=>{const t=alvo(S),z=t&&a?calc({...S,ref:t},P,"aprovada"):null;return z?`Reenquadrado em ${t}: vencimento ${brl(z.vb)} · bruto ${brl(z.bruto)} · líquido ${brl(z.liq)} (${z.liq-a.liq>=0?"+":""}${brl(z.liq-a.liq)})\n`:""})()}Simulação não oficial – tabela aprovada pelo Pleno do TJCE em 03/12/2026.`;
-  const b=$("copy");try{await navigator.clipboard.writeText(t);b.textContent="Copiado!"}catch(e){b.textContent="Não foi possível copiar"}setTimeout(()=>b.textContent="Copiar resumo",2000)});
+$("imprimir").addEventListener("click",()=>{$("pData").textContent=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});window.print()});
 buildPars();render();
 }
 </script>
