@@ -155,7 +155,7 @@ select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:2px sol
 </style>
   <article class="panel slip" aria-live="polite">
    <div class="top">
-    <div><p class="k" id="slipHead"></p><div class="big" id="liq"></div><p class="k">líquido por mês na tabela aprovada (só descontos legais)</p><p class="k rqk" id="rqTop"></p></div>
+    <div><p class="k" id="slipHead"></p><div class="big" id="liq"></div><p class="k" id="liqLbl">líquido por mês na tabela aprovada (só descontos legais)</p><p class="k rqk" id="rqTop"></p></div>
     <div class="gain" id="gain"></div>
    </div>
    <div class="comp"><div id="comp"></div><div class="legend" id="legend"></div></div>
@@ -303,14 +303,16 @@ function render(){
   $("reenq").innerHTML=`<option value="auto">Automático${ra?" → "+alvoAuto(S.cargo,S.ref):""}</option>`+REFS.filter((r,j)=>TAB[S.cargo].aprovada[j]!=null).map(r=>`<option value="${r}">${r}</option>`).join("");
   $("reenq").value=TAB[S.cargo].aprovada[REFS.indexOf(S.reenq)]!=null?S.reenq:"auto";$("reenq").disabled=!a;
   $("reenqHint").textContent=a&&q?`Hoje ${S.ref} (${brl(a.vb)}) → ${ra} na tabela aprovada (${brl(q.vb)}). Automático: vencimento igual ou imediatamente superior ao atual.`:"Referência nova: não há reenquadramento.";
-  $("rqTop").textContent=q?`Reenquadrado em ${ra}: ${brl(q.liq)} líquido (${q.liq-a.liq>=0?"+":""}${brl(q.liq-a.liq)} por mês)`:"";$("rqTop").hidden=!q;
+  $("rqTop").textContent=q?`Sem reenquadramento (${S.ref} na tabela aprovada): ${brl(n.liq)} líquido`:"";$("rqTop").hidden=!q||ra===S.ref;
   $("slipHeadRow").innerHTML=q?`<tr><th>Rubrica</th><th>Atual · ${S.ref}</th><th>Aprovada · ${S.ref}</th><th>Diferença</th><th class="rq">Reenquadrado · ${ra}</th><th class="rq">Diferença</th></tr>`:`<tr><th>Rubrica</th><th>Tabela atual</th><th>Tabela aprovada</th><th>Diferença</th></tr>`;
   $("slipBody").closest("table").classList.toggle("six",!!q);
   $("refLbl").textContent=S.ref;
-  $("slipHead").textContent=`${NOME[S.cargo]} · ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}`;
+  $("slipHead").textContent=`${NOME[S.cargo]} · ${q?S.ref+" → "+ra:S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}`;
   $("pSel").textContent=`${NOME[S.cargo]} · referência ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""} · ${S.deps} dependente${S.deps===1?"":"s"} para o IR${S.faixa50?" · Aux. Saúde 50+":""}${S.limitaTeto?" · previdência limitada ao teto":""}`;
-  $("liq").textContent=brl(n.liq);
-  $("gain").innerHTML=a?`+${brl(n.liq-a.liq)}<small>por mês (+${pct((n.liq-a.liq)/a.liq)})</small>`:`Referência nova<small>não existe hoje</small>`;
+  const L=q||n;
+  $("liq").textContent=brl(L.liq);
+  $("liqLbl").textContent=q?`líquido por mês reenquadrado em ${ra} na tabela aprovada (só descontos legais)`:"líquido por mês na tabela aprovada (só descontos legais)";
+  $("gain").innerHTML=a?`${L.liq-a.liq>=0?"+":""}${brl(L.liq-a.liq)}<small>por mês (${L.liq-a.liq>=0?"+":""}${pct((L.liq-a.liq)/a.liq)})</small>`:`Referência nova<small>não existe hoje</small>`;
   const mxb=n.bruto;
   const bar=(lbl,x)=>x?`<div class="row"><span>${lbl}</span><div class="stack">${ks.map(k=>`<i style="width:${(100*x[k]/mxb).toFixed(2)}%;background:${CORES[k]}" title="${NOMES[k]}: ${brl(x[k])}"></i>`).join("")}</div><span class="num">${brl(x.bruto)}</span></div>`:"";
   $("comp").innerHTML=bar("Hoje",a)+bar("Aprovada",n)+(q?bar("Reenq. "+ra,q):"");
