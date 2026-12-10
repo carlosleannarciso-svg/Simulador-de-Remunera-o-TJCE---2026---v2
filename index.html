@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de Remuneração TJCE</title>
 <meta name="description" content="Simulador não oficial de remuneração dos cargos efetivos do TJCE: tabela atual × proposta aprovada pelo Pleno em 03/12/2026.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e6bd6">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -353,6 +357,7 @@ $("reset").addEventListener("click",()=>{P=clone(DEF);buildPars();render()});
 $("imprimir").addEventListener("click",()=>{$("pData").textContent=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});window.print()});
 buildPars();render();
 }
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>
