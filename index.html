@@ -121,12 +121,15 @@ select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:2px sol
    <div><span class="lb">Base do Aux. Alimentação e Aux. Saúde</span>
     <div class="seg two" id="baseAux"><button type="button" data-v="antigo">Valor antigo<small>E4 de hoje</small></button><button type="button" data-v="novo">Valor novo<small>E4 aprovado</small></button></div>
     <p class="hint" id="auxHint"></p></div>
+   <div><label class="lb" for="asModo">Auxílio Saúde</label>
+    <select id="asModo"><option value="padrao">Padrão – 15%</option><option value="50">Faixa 50+ – 22,5%</option><option value="manual">Outro valor (digitar)</option></select>
+    <div id="asBox" style="margin-top:8px"><label class="lb" for="asValor" style="font-weight:600">Valor que você recebe hoje (R$)</label><input id="asValor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.850,00" style="width:100%;min-height:46px;font-size:18px;font-weight:800;text-align:right;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--soft)"></div>
+    <p class="hint" id="asHint"></p></div>
    <div><span class="lb">Dependentes para o IR</span>
     <div class="step"><button type="button" id="depMenos" aria-label="Menos um dependente">−</button><output id="deps" aria-live="polite">0</output><button type="button" id="depMais" aria-label="Mais um dependente">+</button></div>
     <p class="hint" id="depHint"></p></div>
    <div>
     <label class="sw"><input type="checkbox" id="rvOn"> Recebe Gratificação de Risco de Vida</label>
-    <label class="sw"><input type="checkbox" id="as50"> Auxílio Saúde na faixa 50+ (22,5%)</label>
     <label class="sw"><input type="checkbox" id="teto"> Previdência limitada ao teto do RGPS</label>
     <p class="hint">Teto: só para quem contribui pela previdência complementar.</p></div>
   </form>
@@ -219,6 +222,7 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}footer p{margin:0 0 
     <li><b>Imposto de Renda:</b> tabela de 2026 sobre Vencimento + GAMs + Risco de Vida + AE, menos FUNAPREV e dependentes (ou o desconto simplificado de R$ 607,20, se for maior).</li>
     <li><b>Lei 15.270/2025:</b> IR zerado até R$ 5.000,00 de rendimentos tributáveis e reduzido até R$ 7.350,00.</li>
     <li><b>Auxílios:</b> Alimentação (12%) e Saúde (15% ou 22,5%) sobre o VB do Analista E4; isentos de FUNAPREV e IR. Na tabela aprovada, o botão “Base do Aux. Alimentação e Aux. Saúde” escolhe entre o E4 de hoje (R$ 22.145,07, caso os auxílios sejam desvinculados da nova tabela) e o E4 aprovado (R$ 27.729,81).</li>
+    <li><b>Auxílio Saúde com valor digitado:</b> para quem não recebe o percentual cheio. O valor informado é usado igual na tabela atual e na aprovada, sem acompanhar o E4.</li>
     <li><b>Reenquadramento:</b> o servidor vai para a referência da tabela aprovada com vencimento igual ou imediatamente superior ao que recebe hoje, porque o vencimento não pode diminuir (ex.: Técnico C5, R$ 9.073,01 → C4, R$ 9.126,15). A referência pode ser escolhida manualmente.</li>
     <li>Não entram: empréstimos, planos de saúde, sindicato e outras consignações.</li></ul></div>
    <div class="panel card" style="--k:#f59e0b"><h3>Percentuais (editáveis)</h3><div class="par" id="par"></div>
@@ -253,13 +257,13 @@ const DEF={gam1:.30,gam2:.30,rv:.40,aa:.12,as:.15,as50:.225,prev:.14,teto:8475.5
 const IRT=[[0,0,0],[2428.81,.075,182.16],[2826.66,.15,394.16],[3751.06,.225,675.49],[4664.69,.275,908.73]];
 function irTabela(b){let f=IRT[0];for(const x of IRT)if(b>=x[0])f=x;return Math.max(0,b*f[1]-f[2]);}
 function reducao(trib,ir){if(trib<=5000)return Math.min(ir,312.89);if(trib<=7350)return Math.min(ir,Math.max(0,978.62-.133145*trib));return 0;}
-// s = {cargo, ref, tit, rvOn, faixa50, deps, limitaTeto, baseAux}, p = parâmetros
+// s = {cargo, ref, tit, rvOn, asModo, asValor, deps, limitaTeto, baseAux}, p = parâmetros
 function calc(s,p,tab){
   const i=REFS.indexOf(s.ref), vb=TAB[s.cargo][tab][i];
   if(vb==null)return null;
   const e4=(tab==="atual"||s.baseAux==="antigo")?TAB.ana.atual[26]:TAB.ana.aprovada[26]; // auxílios: E4 de hoje ou E4 aprovado
   const r={vb, gi:vb*p.gam1, gu:vb*p.gam2, rv:s.rvOn?vb*p.rv:0, ae:vb*p.ae[s.tit],
-    aa:e4*p.aa, as:e4*(s.faixa50?p.as50:p.as)};
+    aa:e4*p.aa, as:s.asModo==="manual"?(+s.asValor||0):e4*(s.asModo==="50"?p.as50:p.as)}; // valor digitado: igual nas duas tabelas
   r.bruto=r.vb+r.gi+r.gu+r.rv+r.ae+r.aa+r.as;
   r.basePrev=r.vb+r.gi+r.rv+r.ae;                       // GAM Unidades fora (conferido no contracheque)
   r.prev=p.prev*(s.limitaTeto?Math.min(r.basePrev,p.teto):r.basePrev);
@@ -280,7 +284,8 @@ const CORES={vb:"var(--c-vb)",gi:"var(--c-gi)",gu:"var(--c-gu)",rv:"var(--c-rv)"
 const NOMES={vb:"Vencimento",gi:"GAM Institucional",gu:"GAM Unidades",rv:"Risco de Vida",ae:"AE",aa:"Aux. Alimentação",as:"Aux. Saúde"};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=Object.assign({cargo:"tec",ref:"C5",tit:"pos",rvOn:true,faixa50:false,deps:0,limitaTeto:false,reenq:"auto",baseAux:"antigo"},store.get("simtjce-s")||{});
+let S=Object.assign({cargo:"tec",ref:"C5",tit:"pos",rvOn:true,asModo:"padrao",asValor:0,deps:0,limitaTeto:false,reenq:"auto",baseAux:"antigo"},store.get("simtjce-s")||{});
+if("faixa50" in S){if(S.faixa50&&S.asModo==="padrao")S.asModo="50";delete S.faixa50}
 // Reenquadramento: menor referência da tabela aprovada com VB >= VB atual (o vencimento não pode diminuir)
 function alvoAuto(cargo,ref){const i=REFS.indexOf(ref),va=TAB[cargo].atual[i];if(va==null)return null;const ap=TAB[cargo].aprovada;for(let j=0;j<ap.length;j++)if(ap[j]!=null&&ap[j]>=va-0.005)return REFS[j];return null}
 function alvo(s){if(TAB[s.cargo].atual[REFS.indexOf(s.ref)]==null)return null;if(s.reenq&&s.reenq!=="auto"&&TAB[s.cargo].aprovada[REFS.indexOf(s.reenq)]!=null)return s.reenq;return alvoAuto(s.cargo,s.ref)}
@@ -304,10 +309,11 @@ function render(){
   const i=REFS.indexOf(S.ref);if(TAB[S.cargo].aprovada[i]==null){S.ref="E4"}
   document.body.dataset.c=S.cargo;
   for(const b of $("cargo").children)b.setAttribute("aria-pressed",b.dataset.v===S.cargo);
-  buildRefs();$("tit").value=S.tit;$("rvOn").checked=S.rvOn;$("as50").checked=S.faixa50;$("teto").checked=S.limitaTeto;
+  buildRefs();$("tit").value=S.tit;$("rvOn").checked=S.rvOn;$("asModo").value=S.asModo;$("asBox").hidden=S.asModo!=="manual";if(document.activeElement!==$("asValor"))$("asValor").value=S.asValor?S.asValor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";
+  $("asHint").textContent=S.asModo==="manual"?"Digite o valor da rubrica 360 (Auxílio Saúde) do seu contracheque. Ele vale igual na tabela atual e na aprovada.":"";$("teto").checked=S.limitaTeto;
   for(const b of $("baseAux").children)b.setAttribute("aria-pressed",b.dataset.v===S.baseAux);
-  {const e4=S.baseAux==="antigo"?TAB.ana.atual[26]:TAB.ana.aprovada[26],ps=S.faixa50?P.as50:P.as;
-   $("auxHint").textContent=`Na tabela aprovada: E4 ${S.baseAux==="antigo"?"de hoje":"aprovado"} (${brl(e4)}) → Aux. Alimentação ${brl(e4*P.aa)} · Aux. Saúde ${brl(e4*ps)}. A tabela atual usa sempre o E4 de hoje.`}
+  {const e4=S.baseAux==="antigo"?TAB.ana.atual[26]:TAB.ana.aprovada[26],ps=S.asModo==="50"?P.as50:P.as;
+   $("auxHint").textContent=`Na tabela aprovada: E4 ${S.baseAux==="antigo"?"de hoje":"aprovado"} (${brl(e4)}) → Aux. Alimentação ${brl(e4*P.aa)} · Aux. Saúde ${S.asModo==="manual"?brl(+S.asValor||0)+" (valor digitado)":brl(e4*ps)}. A tabela atual usa sempre o E4 de hoje.`}
   $("deps").textContent=S.deps;$("depHint").textContent=S.deps?`Dedução de ${brl(S.deps*P.dep)} na base do IR.`:"Sem dedução por dependente.";
   const a=calc(S,P,"atual"),n=calc(S,P,"aprovada"),ks=partes();
   const ra=alvo(S),q=ra?calc({...S,ref:ra},P,"aprovada"):null;RQ=!!q;
@@ -319,7 +325,7 @@ function render(){
   $("slipBody").closest("table").classList.toggle("six",!!q);
   $("refLbl").textContent=S.ref;
   $("slipHead").textContent=`${NOME[S.cargo]} · ${q?S.ref+" → "+ra:S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}`;
-  $("pSel").textContent=`${NOME[S.cargo]} · referência ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""} · ${S.deps} dependente${S.deps===1?"":"s"} para o IR${S.faixa50?" · Aux. Saúde 50+":""}${S.limitaTeto?" · previdência limitada ao teto":""} · auxílios pelo ${S.baseAux==="antigo"?"E4 de hoje (valor antigo)":"E4 aprovado (valor novo)"}`;
+  $("pSel").textContent=`${NOME[S.cargo]} · referência ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""} · ${S.deps} dependente${S.deps===1?"":"s"} para o IR${S.asModo==="50"?" · Aux. Saúde 50+":S.asModo==="manual"?" · Aux. Saúde informado: "+brl(+S.asValor||0):""}${S.limitaTeto?" · previdência limitada ao teto":""} · auxílios pelo ${S.baseAux==="antigo"?"E4 de hoje (valor antigo)":"E4 aprovado (valor novo)"}`;
   const L=q||n;
   $("liq").textContent=brl(L.liq);
   $("liqLbl").textContent=q?`líquido por mês reenquadrado em ${ra} na tabela aprovada (só descontos legais)`:"líquido por mês na tabela aprovada (só descontos legais)";
@@ -356,7 +362,9 @@ $("tit").addEventListener("change",e=>{S.tit=e.target.value;render()});
 $("baseAux").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.baseAux=b.dataset.v;render()});
 $("reenq").addEventListener("change",e=>{S.reenq=e.target.value;render()});
 $("rvOn").addEventListener("change",e=>{S.rvOn=e.target.checked;render()});
-$("as50").addEventListener("change",e=>{S.faixa50=e.target.checked;render()});
+$("asModo").addEventListener("change",e=>{S.asModo=e.target.value;render();if(S.asModo==="manual"&&!S.asValor)$("asValor").focus()});
+$("asValor").addEventListener("input",e=>{const t=String(e.target.value).replace(/[^\d,.]/g,"");const v=t.includes(",")?parseFloat(t.replace(/\./g,"").replace(",",".")):parseFloat(t.replace(/\.(?=\d{3}(\D|$))/g,""));S.asValor=isNaN(v)?0:Math.max(0,v);render()});
+$("asValor").addEventListener("blur",()=>render());
 $("teto").addEventListener("change",e=>{S.limitaTeto=e.target.checked;render()});
 $("depMenos").addEventListener("click",()=>{S.deps=Math.max(0,S.deps-1);render()});
 $("depMais").addEventListener("click",()=>{S.deps=Math.min(10,S.deps+1);render()});
