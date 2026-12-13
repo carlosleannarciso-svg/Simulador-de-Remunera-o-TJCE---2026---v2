@@ -47,7 +47,9 @@ button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid 
  .slip table.six th,.slip table.six td{padding:4px 6px!important;font-size:11px!important}.slip table.six thead th{font-size:10px!important;white-space:normal}.slip tr.sec td{padding-top:6px!important}
  .legend{font-size:11px}.slip .foot{padding:8px 10px}
  footer{background:#fff!important;color:#555!important;padding:10px 0 0!important;font-size:10.5px}footer .wrap{max-width:none}
+ html,body{height:auto!important;min-height:0!important}body{zoom:.93}footer p{margin:4px 0!important}
 }
+.slip tr.sm td{font-size:.92em;font-style:italic}.slip tr.sm td:not(.pos):not(.neg){color:light-dark(#5a6070,#b8b2c8)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -303,6 +305,10 @@ function row(k,cod,nome,a,n,q,cls=""){const [d,dc]=dif(a,n,cls),[d2,dc2]=dif(a,q
   const dot=CORES[k]?`<span class="dot" style="background:${CORES[k]}"></span>`:"";
   const fd=x=>x==null?"–":(x>0?"+":"")+brl(x);
   return `<tr class="${cls==="tot"?"tot":""}"><td><span class="cod">${cod}</span>${dot}${nome}</td><td class="num">${brl(a)}</td><td class="num">${brl(n)}</td><td class="num ${dc}">${fd(d)}</td>${RQ?`<td class="num rq">${brl(q)}</td><td class="num rq ${dc2}">${fd(d2)}</td>`:""}</tr>`}
+function rowSM(a,n,q){const f=x=>x==null?"–":x.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" SM";
+  const fd=(x,y)=>{if(x==null||y==null)return["–",""];const d=y-x;return[(d>0?"+":"")+f(d),Math.abs(d)<.005?"":d>0?"pos":"neg"]};
+  const [d,dc]=fd(a&&a.sm,n.sm),[d2,dc2]=fd(a&&a.sm,q&&q.sm);
+  return `<tr class="sm"><td><span class="cod"></span>Bruto em salários-mínimos</td><td class="num">${f(a&&a.sm)}</td><td class="num">${f(n.sm)}</td><td class="num ${dc}">${d}</td>${RQ?`<td class="num rq">${f(q&&q.sm)}</td><td class="num rq ${dc2}">${d2}</td>`:""}</tr>`}
 let RQ=false;
 function partes(){const k=["vb","gi","gu"];if(S.rvOn)k.push("rv");if(S.tit!=="nenhum")k.push("ae");k.push("aa","as");return k}
 function render(){
@@ -339,10 +345,10 @@ function render(){
     `<tr class="sec"><td colspan="${nc}">Vencimentos</td></tr>`+
     row("vb","101","Vencimento",...g("vb"))+row("gi","169","GAM Institucional",...g("gi"))+row("gu","167","GAM Unidades",...g("gu"))+
     (S.rvOn?row("rv","239","Grat. Risco de Vida",...g("rv")):"")+(S.tit!=="nenhum"?row("ae","373","AE – Especialização",...g("ae")):"")+
-    row("aa","279","Auxílio Alimentação",...g("aa"))+row("as","360","Auxílio Saúde",...g("as"))+row("","","Total bruto",...g("bruto"),"tot")+
+    row("aa","279","Auxílio Alimentação",...g("aa"))+row("as","360","Auxílio Saúde",...g("as"))+row("","","Total bruto",...g("bruto"),"tot")+rowSM(a,n,q)+
     `<tr class="sec"><td colspan="${nc}">Descontos legais</td></tr>`+
     row("","3911","FUNAPREV",...g("prev"),"desc")+row("","3612","Imposto de Renda",...g("ir"),"desc")+row("","","Líquido",...g("liq"),"tot");
-  $("slipNote").textContent=`Bruto = ${n.sm.toLocaleString("pt-BR",{maximumFractionDigits:2})} salários-mínimos · base do IR: ${brl(n.baseIR)}`;
+  $("slipNote").textContent=`Salário-mínimo 2026: ${brl(P.sm)} · base do IR na tabela aprovada: ${brl(n.baseIR)}${q?` · reenquadrado em ${ra}: ${brl(q.baseIR)}`:""}`;
   $("tblTitle").textContent=`${NOME[S.cargo]}, ${TIT[S.tit]}${S.rvOn?", com Risco de Vida":""}: todas as referências`;
   let mx=0;const rows=REFS.map(r=>{const s={...S,ref:r},x=calc(s,P,"atual"),y=calc(s,P,"aprovada");if(x&&y)mx=Math.max(mx,(y.liq-x.liq)/x.liq);return [r,x,y]}).filter(z=>z[2]);
   const cols=[["vb","VB aprovado"],["gi","GAM Institucional"],["gu","GAM Unidades"]];
