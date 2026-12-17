@@ -19,7 +19,7 @@
    LAYOUT: coloured hero band; controls | payslip; colourful reference table; rules cards; footer. */
 :root{color-scheme:light dark;--bg:light-dark(#fff8ec,#17141f);--paper:light-dark(#ffffff,#221e2d);--ink:light-dark(#1f1b2d,#f4f0ff);--mut:light-dark(#625d74,#b8b2cc);--line:light-dark(#f0e3cf,#3a3450);--soft:light-dark(#fff3df,#1d1a28);
 --acc:#1e6bd6;--acc2:#7cc4ff;--pos:light-dark(#0f9d58,#4fd18b);--neg:light-dark(#d6336c,#ff7aa8);
---c-vb:#1e6bd6;--c-gi:#8b5cf6;--c-gu:#ec4899;--c-rv:#ef4444;--c-ae:#f59e0b;--c-gt:#65a30d;--c-aa:#10b981;--c-as:#06b6d4}
+--c-vb:#1e6bd6;--c-gi:#8b5cf6;--c-gu:#ec4899;--c-rv:#ef4444;--c-ae:#f59e0b;--c-gt:#65a30d;--c-aa:#10b981;--c-as:#06b6d4;--c-vp:#64748b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-c=aux]{--acc:#ea6a10;--acc2:#ffc078}body[data-c=tec]{--acc:#1e6bd6;--acc2:#7cc4ff}body[data-c=ana]{--acc:#14905a;--acc2:#8ce0b0}
 *{box-sizing:border-box;min-width:0}
@@ -120,6 +120,9 @@ select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:2px sol
     <p class="hint" id="reenqHint"></p></div>
    <div><label class="lb" for="tit">Adicional de Especialização (AE)</label>
     <select id="tit"><option value="pos">Pós-graduação (Pós II) – 10%</option><option value="mestre">Mestrado – 14%</option><option value="dr">Doutorado – 20%</option><option value="nenhum">Sem AE</option></select></div>
+   <div><label class="lb" for="vpniValor">VPNI – Vantagem Pessoal Nominalmente Identificada (R$)</label>
+    <input id="vpniValor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" style="width:100%;min-height:46px;font-size:18px;font-weight:800;text-align:right;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--soft)">
+    <p class="hint" id="vpniHint"></p></div>
    <div><label class="lb" for="gtr">GTR – Gratificação por Trabalho Relevante</label>
     <select id="gtr"></select>
     <div id="gtrBox" style="margin-top:8px"><label class="lb" for="gtrValor" style="font-weight:600">Valor da GTR (R$)</label><input id="gtrValor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.500,00" style="width:100%;min-height:46px;font-size:18px;font-weight:800;text-align:right;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--soft)"></div>
@@ -227,10 +230,11 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}footer p{margin:0 0 
   <p class="sub">Conferidas em contracheques reais de setembro a novembro de 2026. Ajuste os percentuais se algo mudar: tudo é recalculado na hora.</p>
   <div class="rules">
    <div class="panel card" style="--k:#8b5cf6"><h3>Como cada parcela é tratada</h3><ul>
-    <li><b>FUNAPREV:</b> 14% sobre Vencimento + GAM Institucional + Risco de Vida + AE. A GAM Unidades não entra.</li>
-    <li><b>Imposto de Renda:</b> tabela de 2026 sobre Vencimento + GAMs + Risco de Vida + AE, menos FUNAPREV e dependentes (ou o desconto simplificado de R$ 607,20, se for maior).</li>
+    <li><b>FUNAPREV:</b> 14% sobre Vencimento + GAM Institucional + Risco de Vida + AE + VPNI. A GAM Unidades não entra.</li>
+    <li><b>Imposto de Renda:</b> tabela de 2026 sobre Vencimento + GAMs + Risco de Vida + AE + VPNI, menos FUNAPREV e dependentes (ou o desconto simplificado de R$ 607,20, se for maior).</li>
     <li><b>Lei 15.270/2025:</b> IR zerado até R$ 5.000,00 de rendimentos tributáveis e reduzido até R$ 7.350,00.</li>
     <li><b>GTR:</b> valor fixo do Anexo IV da Lei 16.208/2017, na redação da Mensagem nº 04/2026 (ex.: Agente de Contratação I, R$ 2.000,00; Agente de Contratação II, R$ 1.500,00), igual em qualquer referência. Entra no Imposto de Renda. Por padrão, não entra na base da FUNAPREV (marque a opção se no seu contracheque houver desconto). Se você ainda não recebe a GTR, ela aparece só na tabela aprovada e conta como ganho.</li>
+    <li><b>VPNI:</b> vantagem pessoal de quem migrou do plano antigo para o PCCR em 2010 (art. 21 da Lei 14.786/2010). É um valor nominal: o simulador usa o valor digitado igual na tabela atual e na aprovada, sem acompanhar o vencimento. Entra na FUNAPREV e no IR, mas não na base das GAMs (conferido em contracheque de novembro de 2026).</li>
     <li><b>Auxílios:</b> Alimentação (12%) e Saúde (15% ou 22,5%) sobre o VB do Analista E4; isentos de FUNAPREV e IR. Na tabela aprovada, o botão “Base do Aux. Alimentação e Aux. Saúde” escolhe entre o E4 de hoje (R$ 22.145,07, caso os auxílios sejam desvinculados da nova tabela) e o E4 aprovado (R$ 27.729,81).</li>
     <li><b>Auxílio Saúde com valor digitado:</b> para quem não recebe o percentual cheio. O valor informado é usado igual na tabela atual e na aprovada, sem acompanhar o E4.</li>
     <li><b>Reenquadramento:</b> o servidor vai para a referência da tabela aprovada com vencimento igual ou imediatamente superior ao que recebe hoje, porque o vencimento não pode diminuir (ex.: Técnico C5, R$ 9.073,01 → C4, R$ 9.126,15). A referência pode ser escolhida manualmente.</li>
@@ -279,18 +283,19 @@ const GTRS=[["nenhuma","Sem GTR",0],
  ["manual","Outro valor (digitar)",null]];
 const gtrInfo=s=>GTRS.find(g=>g[0]===s.gtr)||GTRS[0];
 const gtrValor=s=>{const g=gtrInfo(s);return g[0]==="manual"?(+s.gtrValor||0):g[2]};
-// s = {cargo, ref, tit, rvOn, asModo, asValor, deps, limitaTeto, baseAux, gtr, gtrValor, gtrHoje, gtrPrev}, p = parâmetros
+// s = {cargo, ref, tit, vpni, rvOn, asModo, asValor, deps, limitaTeto, baseAux, gtr, gtrValor, gtrHoje, gtrPrev}, p = parâmetros
 function calc(s,p,tab){
   const i=REFS.indexOf(s.ref), vb=TAB[s.cargo][tab][i];
   if(vb==null)return null;
   const e4=(tab==="atual"||s.baseAux==="antigo")?TAB.ana.atual[26]:TAB.ana.aprovada[26]; // auxílios: E4 de hoje ou E4 aprovado
   const r={vb, gi:vb*p.gam1, gu:vb*p.gam2, rv:s.rvOn?vb*p.rv:0, ae:vb*p.ae[s.tit],
+    vp:+s.vpni||0,                                        // VPNI: valor nominal, igual nas duas tabelas
     gt:(tab==="atual"&&!s.gtrHoje)?0:gtrValor(s),       // GTR: valor fixo; na tabela atual só se já recebe
     aa:e4*p.aa, as:s.asModo==="manual"?(+s.asValor||0):e4*(s.asModo==="50"?p.as50:p.as)}; // valor digitado: igual nas duas tabelas
-  r.bruto=r.vb+r.gi+r.gu+r.rv+r.ae+r.gt+r.aa+r.as;
-  r.basePrev=r.vb+r.gi+r.rv+r.ae+(s.gtrPrev?r.gt:0);    // GAM Unidades fora (conferido no contracheque); GTR só se marcado
+  r.bruto=r.vb+r.gi+r.gu+r.rv+r.ae+r.vp+r.gt+r.aa+r.as;
+  r.basePrev=r.vb+r.gi+r.rv+r.ae+r.vp+(s.gtrPrev?r.gt:0); // GAM Unidades fora (conferido no contracheque); VPNI entra; GTR só se marcado
   r.prev=p.prev*(s.limitaTeto?Math.min(r.basePrev,p.teto):r.basePrev);
-  r.trib=r.vb+r.gi+r.gu+r.rv+r.ae+r.gt;                 // AA e AS isentos; GTR tributável
+  r.trib=r.vb+r.gi+r.gu+r.rv+r.ae+r.vp+r.gt;            // AA e AS isentos; VPNI e GTR tributáveis
   r.dedDep=s.deps*p.dep;
   r.baseIR=Math.max(0,r.trib-Math.max(r.prev+r.dedDep,p.simp));
   r.irTab=irTabela(r.baseIR); r.red=reducao(r.trib,r.irTab); r.ir=r.irTab-r.red;
@@ -303,13 +308,14 @@ const brl=v=>v==null?"–":v.toLocaleString("pt-BR",{style:"currency",currency:"
 const pct=v=>(v*100).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
 const NOME={aux:"Auxiliar Judiciário",tec:"Técnico Judiciário",ana:"Analista Judiciário"};
 const TIT={pos:"Pós II",mestre:"Mestrado",dr:"Doutorado",nenhum:"sem AE"};
-const CORES={vb:"var(--c-vb)",gi:"var(--c-gi)",gu:"var(--c-gu)",rv:"var(--c-rv)",ae:"var(--c-ae)",gt:"var(--c-gt)",aa:"var(--c-aa)",as:"var(--c-as)"};
-const NOMES={vb:"Vencimento",gi:"GAM Institucional",gu:"GAM Unidades",rv:"Risco de Vida",ae:"AE",gt:"GTR",aa:"Aux. Alimentação",as:"Aux. Saúde"};
+const CORES={vb:"var(--c-vb)",gi:"var(--c-gi)",gu:"var(--c-gu)",rv:"var(--c-rv)",ae:"var(--c-ae)",vp:"var(--c-vp)",gt:"var(--c-gt)",aa:"var(--c-aa)",as:"var(--c-as)"};
+const NOMES={vb:"Vencimento",gi:"GAM Institucional",gu:"GAM Unidades",rv:"Risco de Vida",ae:"AE",vp:"VPNI",gt:"GTR",aa:"Aux. Alimentação",as:"Aux. Saúde"};
 const temGTR=()=>S.gtr!=="nenhuma";
+const temVP=()=>(+S.vpni||0)>0;
 const txtGTR=()=>temGTR()?` · GTR ${gtrInfo(S)[0]==="manual"?"":gtrInfo(S)[1]+" "}${brl(gtrValor(S))}${S.gtrHoje?"":" (nova)"}`:"";
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=Object.assign({cargo:"tec",ref:"C5",tit:"pos",rvOn:true,asModo:"padrao",asValor:0,deps:0,limitaTeto:false,reenq:"auto",baseAux:"antigo",gtr:"nenhuma",gtrValor:0,gtrHoje:false,gtrPrev:false},store.get("simtjce-s")||{});
+let S=Object.assign({cargo:"tec",ref:"C5",tit:"pos",vpni:0,rvOn:true,asModo:"padrao",asValor:0,deps:0,limitaTeto:false,reenq:"auto",baseAux:"antigo",gtr:"nenhuma",gtrValor:0,gtrHoje:false,gtrPrev:false},store.get("simtjce-s")||{});
 if(!GTRS.some(g=>g[0]===S.gtr))S.gtr="nenhuma";
 if("faixa50" in S){if(S.faixa50&&S.asModo==="padrao")S.asModo="50";delete S.faixa50}
 // Reenquadramento: menor referência da tabela aprovada com VB >= VB atual (o vencimento não pode diminuir)
@@ -334,14 +340,14 @@ function rowSM(a,n,q){const f=x=>x==null?"–":x.toLocaleString("pt-BR",{minimum
   const [d,dc]=fd(a&&a.sm,n.sm),[d2,dc2]=fd(a&&a.sm,q&&q.sm);
   return `<tr class="sm"><td><span class="cod"></span>Bruto em salários-mínimos</td><td class="num">${f(a&&a.sm)}</td><td class="num">${f(n.sm)}</td><td class="num ${dc}">${d}</td>${RQ?`<td class="num rq">${f(q&&q.sm)}</td><td class="num rq ${dc2}">${d2}</td>`:""}</tr>`}
 let RQ=false;
-function partes(){const k=["vb","gi","gu"];if(S.rvOn)k.push("rv");if(S.tit!=="nenhum")k.push("ae");if(temGTR())k.push("gt");k.push("aa","as");return k}
+function partes(){const k=["vb","gi","gu"];if(S.rvOn)k.push("rv");if(S.tit!=="nenhum")k.push("ae");if(temVP())k.push("vp");if(temGTR())k.push("gt");k.push("aa","as");return k}
 {const CURTO={ac1:"Ag. Contratação I",ac2:"Ag. Contratação II",coparcP:"Presidente COPARC",coparcM:"Membro COPARC",copeconP:"Presidente COPECON",copeconM:"Membro COPECON",etica:"Pres. Com. de Ética",mea:"Coord. M&A",comP:"Comissão – Presidente",com:"Part. em Comissão",desc:"Descongestionamento",gpe:"Gerente Proj. Estratégico"};
  $("gtr").innerHTML=GTRS.map(([v,l,x])=>`<option value="${v}" title="${l}">${x?(CURTO[v]||l)+" – R$ "+x.toLocaleString("pt-BR"):l}</option>`).join("");}
 function render(){
   const i=REFS.indexOf(S.ref);if(TAB[S.cargo].aprovada[i]==null){S.ref="E4"}
   document.body.dataset.c=S.cargo;
   for(const b of $("cargo").children)b.setAttribute("aria-pressed",b.dataset.v===S.cargo);
-  buildRefs();$("tit").value=S.tit;$("rvOn").checked=S.rvOn;$("asModo").value=S.asModo;$("asBox").hidden=S.asModo!=="manual";if(document.activeElement!==$("asValor"))$("asValor").value=S.asValor?S.asValor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";
+  buildRefs();$("tit").value=S.tit;if(document.activeElement!==$("vpniValor"))$("vpniValor").value=temVP()?S.vpni.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";$("vpniHint").textContent=temVP()?`${brl(S.vpni)} por mês, igual na tabela atual e na aprovada. Entra na FUNAPREV e no IR; não entra na base das GAMs.`:"Para quem migrou do plano antigo em 2010: digite o valor da VPNI do contracheque (em Vantagens Pessoais). Deixe em branco se não recebe.";$("rvOn").checked=S.rvOn;$("asModo").value=S.asModo;$("asBox").hidden=S.asModo!=="manual";if(document.activeElement!==$("asValor"))$("asValor").value=S.asValor?S.asValor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";
   $("asHint").textContent=S.asModo==="manual"?"Digite o valor da rubrica 360 (Auxílio Saúde) do seu contracheque. Ele vale igual na tabela atual e na aprovada.":"";$("teto").checked=S.limitaTeto;
   for(const b of $("baseAux").children)b.setAttribute("aria-pressed",b.dataset.v===S.baseAux);
   {const e4=S.baseAux==="antigo"?TAB.ana.atual[26]:TAB.ana.aprovada[26],ps=S.asModo==="50"?P.as50:P.as;
@@ -359,8 +365,8 @@ function render(){
   $("slipHeadRow").innerHTML=q?`<tr><th>Rubrica</th><th>Atual · ${S.ref}</th><th>Aprovada · ${S.ref}</th><th>Diferença</th><th class="rq">Reenquadrado · ${ra}</th><th class="rq">Diferença</th></tr>`:`<tr><th>Rubrica</th><th>Tabela atual</th><th>Tabela aprovada</th><th>Diferença</th></tr>`;
   $("slipBody").closest("table").classList.toggle("six",!!q);
   $("refLbl").textContent=S.ref;
-  $("slipHead").textContent=`${NOME[S.cargo]} · ${q?S.ref+" → "+ra:S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}${temGTR()?" · com GTR":""}`;
-  $("pSel").textContent=`${NOME[S.cargo]} · referência ${S.ref} · ${TIT[S.tit]}${S.rvOn?" · com Risco de Vida":""}${txtGTR()} · ${S.deps} dependente${S.deps===1?"":"s"} para o IR${S.asModo==="50"?" · Aux. Saúde 50+":S.asModo==="manual"?" · Aux. Saúde informado: "+brl(+S.asValor||0):""}${S.limitaTeto?" · previdência limitada ao teto":""} · auxílios pelo ${S.baseAux==="antigo"?"E4 de hoje (valor antigo)":"E4 aprovado (valor novo)"}`;
+  $("slipHead").textContent=`${NOME[S.cargo]} · ${q?S.ref+" → "+ra:S.ref} · ${TIT[S.tit]}${temVP()?" · com VPNI":""}${S.rvOn?" · com Risco de Vida":""}${temGTR()?" · com GTR":""}`;
+  $("pSel").textContent=`${NOME[S.cargo]} · referência ${S.ref} · ${TIT[S.tit]}${temVP()?" · VPNI "+brl(S.vpni):""}${S.rvOn?" · com Risco de Vida":""}${txtGTR()} · ${S.deps} dependente${S.deps===1?"":"s"} para o IR${S.asModo==="50"?" · Aux. Saúde 50+":S.asModo==="manual"?" · Aux. Saúde informado: "+brl(+S.asValor||0):""}${S.limitaTeto?" · previdência limitada ao teto":""} · auxílios pelo ${S.baseAux==="antigo"?"E4 de hoje (valor antigo)":"E4 aprovado (valor novo)"}`;
   const L=q||n;
   $("liq").textContent=brl(L.liq);
   $("liqLbl").textContent=q?`líquido por mês reenquadrado em ${ra} na tabela aprovada (só descontos legais)`:"líquido por mês na tabela aprovada (só descontos legais)";
@@ -373,15 +379,15 @@ function render(){
   $("slipBody").innerHTML=
     `<tr class="sec"><td colspan="${nc}">Vencimentos</td></tr>`+
     row("vb","101","Vencimento",...g("vb"))+row("gi","169","GAM Institucional",...g("gi"))+row("gu","167","GAM Unidades",...g("gu"))+
-    (S.rvOn?row("rv","239","Grat. Risco de Vida",...g("rv")):"")+(S.tit!=="nenhum"?row("ae","373","AE – Especialização",...g("ae")):"")+(temGTR()?row("gt","","GTR – "+(S.gtr==="manual"?"valor informado":gtrInfo(S)[1]),...g("gt")):"")+
+    (S.rvOn?row("rv","239","Grat. Risco de Vida",...g("rv")):"")+(S.tit!=="nenhum"?row("ae","373","AE – Especialização",...g("ae")):"")+(temVP()?row("vp","","VPNI – Vant. Pessoal Nom. Identificada",...g("vp")):"")+(temGTR()?row("gt","","GTR – "+(S.gtr==="manual"?"valor informado":gtrInfo(S)[1]),...g("gt")):"")+
     row("aa","279","Auxílio Alimentação",...g("aa"))+row("as","360","Auxílio Saúde",...g("as"))+row("","","Total bruto",...g("bruto"),"tot")+rowSM(a,n,q)+
     `<tr class="sec"><td colspan="${nc}">Descontos legais</td></tr>`+
     row("","3911","FUNAPREV",...g("prev"),"desc")+row("","3612","Imposto de Renda",...g("ir"),"desc")+row("","","Líquido",...g("liq"),"tot");
   $("slipNote").textContent=`Salário-mínimo 2026: ${brl(P.sm)} · base do IR na tabela aprovada: ${brl(n.baseIR)}${q?` · reenquadrado em ${ra}: ${brl(q.baseIR)}`:""}`;
-  $("tblTitle").textContent=`${NOME[S.cargo]}, ${TIT[S.tit]}${S.rvOn?", com Risco de Vida":""}${temGTR()?", com GTR":""}: todas as referências`;
+  $("tblTitle").textContent=`${NOME[S.cargo]}, ${TIT[S.tit]}${temVP()?", com VPNI":""}${S.rvOn?", com Risco de Vida":""}${temGTR()?", com GTR":""}: todas as referências`;
   let mx=0;const rows=REFS.map(r=>{const s={...S,ref:r},x=calc(s,P,"atual"),y=calc(s,P,"aprovada");if(x&&y)mx=Math.max(mx,(y.liq-x.liq)/x.liq);return [r,x,y]}).filter(z=>z[2]);
   const cols=[["vb","VB aprovado"],["gi","GAM Institucional"],["gu","GAM Unidades"]];
-  if(S.rvOn)cols.push(["rv","Risco de Vida"]);if(S.tit!=="nenhum")cols.push(["ae","AE"]);if(temGTR())cols.push(["gt","GTR"]);
+  if(S.rvOn)cols.push(["rv","Risco de Vida"]);if(S.tit!=="nenhum")cols.push(["ae","AE"]);if(temVP())cols.push(["vp","VPNI"]);if(temGTR())cols.push(["gt","GTR"]);
   cols.push(["aa","Aux. Alimentação"],["as","Aux. Saúde"],["bruto","Bruto aprovado"],["prev","FUNAPREV"],["ir","IR"]);
   const th=(t,k)=>`<th style="--k:${k||"var(--line)"}">${t}</th>`;
   $("tblHead").innerHTML=`<tr>${th("Ref.","var(--acc)")}${th("VB atual")}${cols.map(c=>th(c[1],CORES[c[0]])).join("")}${th("Líquido atual")}${th("Líquido aprovado","var(--acc)")}${th("Ganho líquido","var(--pos)")}${th("Reenquadra em","var(--pos)")}${th("Líquido reenquadrado","var(--pos)")}${th("Salários-mín. (bruto)")}</tr>`;
@@ -394,6 +400,8 @@ $("cargo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("refs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.ref=b.dataset.r;S.reenq="auto";render()});
 $("tblBody").addEventListener("click",e=>{const t=e.target.closest("tr");if(!t)return;S.ref=t.dataset.r;S.reenq="auto";render();$("ctl").scrollIntoView({behavior:"smooth",block:"start"})});
 $("tit").addEventListener("change",e=>{S.tit=e.target.value;render()});
+$("vpniValor").addEventListener("input",e=>{const t=String(e.target.value).replace(/[^\d,.]/g,"");const v=t.includes(",")?parseFloat(t.replace(/\./g,"").replace(",",".")):parseFloat(t.replace(/\.(?=\d{3}(\D|$))/g,""));S.vpni=isNaN(v)?0:Math.max(0,v);render()});
+$("vpniValor").addEventListener("blur",()=>render());
 $("baseAux").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.baseAux=b.dataset.v;render()});
 $("reenq").addEventListener("change",e=>{S.reenq=e.target.value;render()});
 $("rvOn").addEventListener("change",e=>{S.rvOn=e.target.checked;render()});
